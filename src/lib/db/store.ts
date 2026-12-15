@@ -28,13 +28,22 @@ async function loadJson(): Promise<DatabaseFile> {
 }
 
 async function saveJson(db: DatabaseFile): Promise<void> {
+  if (!canWriteJsonLocally()) return;
   const file = dbPath();
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify(db, null, 2), "utf8");
 }
 
+/** Vercel/Lambda have a read-only filesystem except /tmp — never write JSON history there. */
+function isServerlessRuntime(): boolean {
+  if (process.env.VERCEL === "1" || process.env.VERCEL_ENV) return true;
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME) return true;
+  const cwd = process.cwd();
+  return cwd === "/var/task" || cwd.startsWith("/var/task/");
+}
+
 function canWriteJsonLocally(): boolean {
-  return !process.env.VERCEL;
+  return !isServerlessRuntime();
 }
 
 export async function persistScan(

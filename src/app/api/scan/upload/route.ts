@@ -8,9 +8,10 @@ import { extractZipToFiles, filterFormFiles, isScannablePath } from "@/lib/uploa
 import type { DetectorId } from "@/lib/types";
 
 export async function POST(request: Request) {
-  const started = Date.now();
-  const visitorCheck = await requireVisitor(request);
-  if (visitorCheck instanceof NextResponse) return visitorCheck;
+  try {
+    const started = Date.now();
+    const visitorCheck = await requireVisitor(request);
+    if (visitorCheck instanceof NextResponse) return visitorCheck;
 
   const contentType = request.headers.get("content-type") ?? "";
   const collected: { path: string; content: string }[] = [];
@@ -108,5 +109,12 @@ export async function POST(request: Request) {
     kind: "upload",
   });
 
-  return NextResponse.json(response);
+    return NextResponse.json(response);
+  } catch (error) {
+    console.error("/api/scan/upload failed", error);
+    return NextResponse.json(
+      { error: "Upload scan failed on the server. Check Vercel logs or DATABASE_URL." },
+      { status: 500 },
+    );
+  }
 }
