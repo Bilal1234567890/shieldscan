@@ -112,26 +112,9 @@ The Rust app lives in **`services/bms-scanner`**. It exposes:
 
 Default port: **`8787`** (`BMS_SCANNER_ADDR=0.0.0.0:8787`).
 
-### Option A — Fly.io (good free allowance for small apps)
+### Option A — Fly.io (included `Dockerfile` + `fly.toml`)
 
-1. Install [flyctl](https://fly.io/docs/hands-on/install-flyctl/).
-2. In the repo:
-
-```bash
-cd services/bms-scanner
-fly launch --no-deploy
-```
-
-3. Use a `Dockerfile` or fly’s Rust buildpack; set **internal port 8787**.
-4. Deploy: `fly deploy`
-5. Copy the public URL (e.g. `https://bms-scanner.fly.dev`).
-6. In **Vercel** → Environment Variables:
-
-```env
-RUST_SCANNER_URL=https://bms-scanner.fly.dev
-```
-
-7. **Redeploy** the Vercel project. Code scans will call Rust when that URL is set.
+Follow **[docs/FLY-RUST-NEON.md](docs/FLY-RUST-NEON.md) Part B** — install `flyctl`, `fly auth login`, `fly deploy` from `services/bms-scanner`, then set `RUST_SCANNER_URL=https://YOUR-APP.fly.dev` on Vercel.
 
 ### Option B — Render (free tier, sleeps when idle)
 
@@ -175,14 +158,13 @@ Scan history should live in **Postgres**, not on Vercel’s temporary disk.
 DATABASE_URL=postgresql://user:pass@host/neondb?sslmode=require
 ```
 
-### Step 3 — App code (current status)
+### Step 3 — App code (wired)
 
-The app still writes history to **`data/bms-alpha-db.json`**. After `DATABASE_URL` exists, the next development step is:
+When **`DATABASE_URL`** is set on Vercel, scan history is saved to **Neon Postgres** (`scans` table, auto-created on first write).
 
-- Add a `scans` table in Postgres.
-- Change `src/lib/db/store.ts` to use SQL instead of JSON.
+When `DATABASE_URL` is missing, the app uses **`data/bms-alpha-db.json`** (local dev only).
 
-Until then, **production history on Vercel will not persist** across deploys. Local history on your PC still works.
+**Full procedures (Fly.io + Neon):** see **[docs/FLY-RUST-NEON.md](docs/FLY-RUST-NEON.md)**.
 
 ### Other free databases (alternatives)
 

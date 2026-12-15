@@ -64,7 +64,7 @@ fn scan_rust_rules(code: &str) -> Vec<Finding> {
         (
             "rust-sql-format",
             "SQL format! with user input risk",
-            r"format!\s*\(\s*\"SELECT",
+            r#"format!\s*\(\s*"SELECT"#,
             "high",
             "Use parameterized queries via sqlx or diesel.",
         ),
@@ -87,7 +87,7 @@ fn scan_rust_rules(code: &str) -> Vec<Finding> {
             findings.push(Finding {
                 id: Uuid::new_v4().to_string(),
                 title: title.to_string(),
-                description: format!("Rust engine rule `{id}` matched."),
+                description: format!("Rust engine rule '{id}' matched."),
                 severity: severity.to_string(),
                 surface: "code".to_string(),
                 detector: "rust-engine".to_string(),
@@ -120,7 +120,13 @@ async fn main() {
         .route("/scan/code", post(scan_code))
         .layer(CorsLayer::permissive());
 
-  let addr = std::env::var("BMS_SCANNER_ADDR").unwrap_or_else(|_| "127.0.0.1:8787".to_string());
+    let addr = std::env::var("BMS_SCANNER_ADDR").unwrap_or_else(|_| {
+        if let Ok(port) = std::env::var("PORT") {
+            format!("0.0.0.0:{port}")
+        } else {
+            "127.0.0.1:8787".to_string()
+        }
+    });
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .expect("bind failed");
