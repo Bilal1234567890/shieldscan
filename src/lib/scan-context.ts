@@ -41,7 +41,15 @@ export async function finishScan(options: {
   });
 
   if (session) {
-    await persistScan(response, options.kind, session.visitorId);
+    try {
+      await persistScan(response, options.kind, session.visitorId);
+    } catch (error) {
+      console.error("persistScan failed", error);
+      response.notes = [
+        ...(response.notes ?? []),
+        "Scan completed but history could not be saved. Check DATABASE_URL on Vercel.",
+      ];
+    }
   }
   return response;
 }

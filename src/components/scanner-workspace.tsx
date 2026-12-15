@@ -14,6 +14,22 @@ const apiKey = "sk-live-demo";
 
 type Tab = "code" | "upload" | "url" | "deps" | "github";
 
+async function readJsonResponse(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  if (!text.trim()) {
+    throw new Error(
+      res.ok
+        ? "Server returned an empty response."
+        : `Server error (${res.status}). Redeploy after setting DATABASE_URL, or check Vercel logs.`,
+    );
+  }
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    throw new Error(`Invalid server response (${res.status}). Check deployment logs.`);
+  }
+}
+
 const STAGE_LABELS: Record<Tab, string> = {
   code: "Syntax + static security rules",
   upload: "Reading files and running batch analysis",
@@ -76,10 +92,10 @@ export function ScannerWorkspace() {
         if (uploadZip) form.set("archive", uploadZip);
         uploadFiles.forEach((f) => form.append("files", f));
         const res = await fetch("/api/scan/upload", { method: "POST", body: form });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Upload scan failed.");
+        const data = await readJsonResponse(res);
+        if (!res.ok) throw new Error(String(data.error ?? "Upload scan failed."));
         endProgress();
-        setResult(data as ScanResponse);
+        setResult(data as unknown as ScanResponse);
         return;
       }
 
@@ -102,10 +118,10 @@ export function ScannerWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Scan failed.");
+      const data = await readJsonResponse(res);
+      if (!res.ok) throw new Error(String(data.error ?? "Scan failed."));
       endProgress();
-      setResult(data as ScanResponse);
+      setResult(data as unknown as ScanResponse);
     } catch (err) {
       if (tickRef.current) clearInterval(tickRef.current);
       setProgress(0);

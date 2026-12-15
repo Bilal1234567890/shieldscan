@@ -33,22 +33,31 @@ async function saveJson(db: DatabaseFile): Promise<void> {
   await writeFile(file, JSON.stringify(db, null, 2), "utf8");
 }
 
+function canWriteJsonLocally(): boolean {
+  return !process.env.VERCEL;
+}
+
 export async function persistScan(
   result: ScanResponse,
   kind: StoredScan["kind"],
   visitorId: string,
 ): Promise<StoredScan> {
-  if (postgresEnabled()) {
-    return persistScanPostgres(result, kind, visitorId);
-  }
-
-  const db = await loadJson();
   const record: StoredScan = {
     ...result,
     createdAt: new Date().toISOString(),
     kind,
     visitorId,
   };
+
+  if (postgresEnabled()) {
+    return persistScanPostgres(result, kind, visitorId);
+  }
+
+  if (!canWriteJsonLocally()) {
+    return record;
+  }
+
+  const db = await loadJson();
   db.scans.unshift(record);
   db.scans = db.scans.slice(0, 1000);
   await saveJson(db);

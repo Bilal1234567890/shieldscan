@@ -3,14 +3,24 @@ import type { ScanResponse, StoredScan } from "@/lib/types";
 
 let schemaReady: Promise<void> | null = null;
 
-function sql() {
-  const url = process.env.DATABASE_URL?.trim();
+function connectionString(preferDirect = false): string {
+  if (preferDirect) {
+    const direct =
+      process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+      process.env.DATABASE_URL_UNPOOLED?.trim();
+    if (direct) return direct;
+  }
+  const url = process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim();
   if (!url) throw new Error("DATABASE_URL is not set");
-  return neon(url);
+  return url;
+}
+
+function sql(preferDirect = false) {
+  return neon(connectionString(preferDirect));
 }
 
 async function ensureSchema(): Promise<void> {
-  const db = sql();
+  const db = sql(true);
   await db`
     CREATE TABLE IF NOT EXISTS scans (
       scan_id TEXT PRIMARY KEY,
@@ -32,7 +42,9 @@ function ready(): Promise<void> {
 }
 
 export function postgresEnabled(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return Boolean(
+    process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim(),
+  );
 }
 
 export async function persistScanPostgres(
@@ -48,6 +60,7 @@ export async function persistScanPostgres(
     kind,
     visitorId,
   };
+  const payload = JSON.stringify(record);
   await db`
     INSERT INTO scans (scan_id, visitor_id, kind, created_at, payload)
     VALUES (
@@ -55,7 +68,7 @@ export async function persistScanPostgres(
       ${visitorId},
       ${kind},
       ${record.createdAt},
-      ${JSON.stringify(record)}
+      ${payload}::jsonb
     )
     ON CONFLICT (scan_id) DO UPDATE SET payload = EXCLUDED.payload
   `;
@@ -75,7 +88,12 @@ export async function listScansPostgres(
     ORDER BY created_at DESC
     LIMIT ${limit}
   `;
-  return rows.map((r) => r.payload as StoredScan);
+  return rows.map((r) => parsePayload(r.payload));
+}
+
+function parsePayload(raw: unknown): StoredScan {
+  if (typeof raw === "string") return JSON.parse(raw) as StoredScan;
+  return raw as StoredScan;
 }
 
 export async function getScanForVisitorPostgres(
@@ -91,5 +109,5 @@ export async function getScanForVisitorPostgres(
     LIMIT 1
   `;
   if (rows.length === 0) return null;
-  return rows[0]!.payload as StoredScan;
+  return parsePayload(rows[0]!.payload);
 }
