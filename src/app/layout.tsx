@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: "BMS Alpha Tech Hub — Shield Scan",
   description:
     "Upload code, scan URLs and dependencies. Syntax checks, security rules, private per-device history.",
+  verification: {
+    google: "qHKjfWR_2qcv4Ah9MTPuKHlcObIfHx2h8PxKjGxZiao",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
