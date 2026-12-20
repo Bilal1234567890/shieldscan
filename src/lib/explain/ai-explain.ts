@@ -43,7 +43,7 @@ export async function explainCodeWithAi(
           {
             role: "system",
             content:
-              'You are a professional programming tutor. Explain source code in clear English for students. Return JSON only: {"overview":"...","languageHint":"...","lines":[{"line":1,"explanation":"...","example":"...","analogy":"...","webUse":"...","purpose":"...","whyExample":"..."}]}. For every line: explain what it does; give a short code example; give a physical real-world analogy; say how it is used on the web; state the purpose; explain why the example helps a student understand.',
+              'You are a concise programming tutor for developers and students. Return JSON only: {"overview":"...","languageHint":"...","lines":[{"line":1,"explanation":"...","example":"...","analogy":"...","webUse":"...","purpose":"...","whyExample":"..."}]}. Keep every field brief: one or two short sentences. Explain what THAT exact line does, using its real names, text, href, and attributes. Do not give generic tag advice. If the line uses an import, component, navigation Link, button, folder path, or API call, name the earlier import or definition. Connect frontend clicks to backend/API calls when that is what the line does. Tags may open across several lines. For every opening tag, name the line where it starts and the later line that closes it. For every closing tag, name the matching opening tag and the exact line where THAT tag opened, quoting a short piece of the opening line. Never attach a closing tag to an earlier tag with the same name if a nearer opening tag exists. Attribute lines such as onClick= or className= belong to the tag that started above them.',
           },
           {
             role: "user",

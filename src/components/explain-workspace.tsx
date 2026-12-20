@@ -169,9 +169,8 @@ export function ExplainWorkspace() {
         <p className="text-xs font-semibold uppercase tracking-wider text-accent">Code explainer</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">Explain my code</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Paste code, upload one file, or upload a folder. Open any file, then get a professional
-          line-by-line lesson: what the line does, a student example, a real-world comparison, how
-          it is used on the web, and why that pattern exists.
+          Paste code, upload one file, or upload a folder. Each line gets a short note: what it
+          does, which import or API it depends on, and why that connection matters.
         </p>
       </header>
 
@@ -284,7 +283,7 @@ export function ExplainWorkspace() {
           <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted">
               {result.filePath} · {result.languageHint} · {result.engine === "ai" ? "AI tutor" : "Built-in tutor"}
-              {result.truncated ? " · first 220 lines only" : ""}
+              {result.truncated ? " · first 500 lines only" : ""}
             </p>
             <button
               type="button"
