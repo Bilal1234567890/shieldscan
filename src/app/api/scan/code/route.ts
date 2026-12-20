@@ -4,6 +4,7 @@ import { rustScannerConfigured, scanCodeWithRust } from "@/lib/rust-client";
 import { analyzeCodeWithAi, aiAnalysisAvailable } from "@/lib/scanners/ai-analyzer";
 import { scanCodeWithRules } from "@/lib/scanners/code-scanner";
 import { analyzeSyntax } from "@/lib/scanners/syntax-analyzer";
+import { attachFilePath } from "@/lib/findings";
 import type { CodeScanRequest, DetectorId } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -30,7 +31,10 @@ export async function POST(request: Request) {
     const path = body.filename ?? "snippet.txt";
     const useAi = Boolean(body.useAi) && aiAnalysisAvailable();
     const detectorsUsed: DetectorId[] = ["rules-engine", "syntax-check"];
-    const findings = [...scanCodeWithRules(code), ...analyzeSyntax(path, code)];
+    const findings = attachFilePath(
+      [...scanCodeWithRules(code, path), ...analyzeSyntax(path, code)],
+      path,
+    );
 
     const notes: string[] = [];
     if (body.useAi && !aiAnalysisAvailable()) {
@@ -40,7 +44,7 @@ export async function POST(request: Request) {
     if (rustScannerConfigured()) {
       detectorsUsed.push("rust-engine");
       try {
-        findings.push(...(await scanCodeWithRust(code, body.filename)));
+        findings.push(...attachFilePath(await scanCodeWithRust(code, path), path));
       } catch (error) {
         notes.push(error instanceof Error ? error.message : "Rust scanner unavailable.");
       }
@@ -49,7 +53,7 @@ export async function POST(request: Request) {
     if (useAi) {
       detectorsUsed.push("ai-analyzer");
       try {
-        findings.push(...(await analyzeCodeWithAi(code, body.filename)));
+        findings.push(...attachFilePath(await analyzeCodeWithAi(code, path), path));
       } catch (error) {
         notes.push(error instanceof Error ? error.message : "AI analysis failed.");
       }

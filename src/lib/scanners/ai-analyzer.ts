@@ -33,7 +33,7 @@ function coerceSurface(value: string | undefined): Surface {
   return "code";
 }
 
-function mapRawFindings(raw: RawAiFinding[]): SecurityFinding[] {
+function mapRawFindings(raw: RawAiFinding[], filePath?: string): SecurityFinding[] {
   return raw
     .filter((item) => item.title && item.description)
     .map((item) => ({
@@ -45,6 +45,7 @@ function mapRawFindings(raw: RawAiFinding[]): SecurityFinding[] {
       detector: "ai-analyzer" as const,
       cwe: item.cwe,
       line: item.line,
+      filePath: filePath?.trim() || undefined,
       remediation:
         item.remediation ??
         "Review this finding with your team and add tests or controls to prevent exploitation.",
@@ -103,7 +104,7 @@ Do not report style issues. Max 12 findings.`;
 
   const user = `Filename: ${filename ?? "snippet"}\n\n\`\`\`\n${code.slice(0, 12_000)}\n\`\`\``;
   const raw = await callOpenAi(system, user);
-  return mapRawFindings(raw);
+  return mapRawFindings(raw, filename);
 }
 
 export async function analyzeUrlWithAi(

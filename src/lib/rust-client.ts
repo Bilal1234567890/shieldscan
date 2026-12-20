@@ -24,5 +24,9 @@ export async function scanCodeWithRust(
   }
 
   const data = (await response.json()) as { findings?: SecurityFinding[] };
-  return (data.findings ?? []).map((f) => ({ ...f, detector: "rust-engine" as const }));
+  return (data.findings ?? []).map((f) => ({
+    ...f,
+    detector: "rust-engine" as const,
+    filePath: f.filePath?.trim() || filename,
+  }));
 }

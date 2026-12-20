@@ -37,6 +37,7 @@ function checkBrackets(source: string, path: string): SecurityFinding[] {
             surface: "code",
             detector: "syntax-check",
             category: "general",
+            filePath: path,
             line,
             remediation: `Balance ${label} or remove the stray '${close}'.`,
           });
@@ -53,6 +54,7 @@ function checkBrackets(source: string, path: string): SecurityFinding[] {
         surface: "code",
         detector: "syntax-check",
         category: "general",
+        filePath: path,
         line: lastOpenLine || 1,
         remediation: `Add the missing '${close}' characters to close all blocks.`,
       });
@@ -104,6 +106,7 @@ function checkHtmlLikeTags(source: string, path: string): SecurityFinding[] {
           surface: "frontend",
           detector: "syntax-check",
           category: "general",
+          filePath: path,
           line,
           remediation: "Fix tag nesting so every opening tag has the correct closing tag.",
         });
@@ -122,6 +125,7 @@ function checkHtmlLikeTags(source: string, path: string): SecurityFinding[] {
       surface: "frontend",
       detector: "syntax-check",
       category: "general",
+      filePath: path,
       line: open.line,
       remediation: `Add </${open.tag}> where the element should end.`,
     });
@@ -146,6 +150,7 @@ function checkUnclosedStrings(source: string, path: string): SecurityFinding[] {
         surface: "code",
         detector: "syntax-check",
         category: "general",
+        filePath: path,
         line,
         snippet: text.trim().slice(0, 160),
         remediation: "Close the string literal or escape embedded quotes.",
@@ -160,6 +165,7 @@ function checkUnclosedStrings(source: string, path: string): SecurityFinding[] {
         surface: "code",
         detector: "syntax-check",
         category: "general",
+        filePath: path,
         line,
         snippet: text.trim().slice(0, 160),
         remediation: "Close the string literal or use template strings.",

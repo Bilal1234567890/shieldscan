@@ -98,12 +98,13 @@ export async function scanGitHubRepo(options: {
     if (contentJson.encoding !== "base64" || !contentJson.content) continue;
     const source = Buffer.from(contentJson.content, "base64").toString("utf8");
     filesScanned += 1;
-    const fileFindings = scanCodeWithRules(source).map((f) => ({
+    const fileFindings = scanCodeWithRules(source, file.path).map((f) => ({
       ...f,
       id: randomUUID(),
       detector: "github" as const,
       title: `[${file.path}] ${f.title}`,
       category: "github",
+      filePath: file.path,
     }));
     findings.push(...fileFindings);
   }

@@ -132,7 +132,7 @@ function snippetAroundLine(source: string, line: number): string {
   return (lines[idx] ?? "").trim().slice(0, 200);
 }
 
-export function scanCodeWithRules(code: string): SecurityFinding[] {
+export function scanCodeWithRules(code: string, filePath?: string): SecurityFinding[] {
   const findings: SecurityFinding[] = [];
   const seen = new Set<string>();
 
@@ -157,6 +157,7 @@ export function scanCodeWithRules(code: string): SecurityFinding[] {
         line,
         snippet: snippetAroundLine(code, line),
         remediation: rule.remediation,
+        filePath: filePath?.trim() || undefined,
       });
     }
   }
