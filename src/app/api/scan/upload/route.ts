@@ -5,6 +5,7 @@ import { analyzeCodeWithAi, aiAnalysisAvailable } from "@/lib/scanners/ai-analyz
 import { scanCodeWithRules } from "@/lib/scanners/code-scanner";
 import { analyzeSyntaxBatch } from "@/lib/scanners/syntax-analyzer";
 import { extractZipToFiles, filterFormFiles, isScannablePath } from "@/lib/upload/extract-files";
+import { attachFilePath } from "@/lib/findings";
 import type { DetectorId } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -58,10 +59,12 @@ export async function POST(request: Request) {
   const findings: import("@/lib/types").SecurityFinding[] = [];
 
   for (const file of collected) {
-    const rules = scanCodeWithRules(file.content).map((f) => ({
-      ...f,
-      title: `[${file.path}] ${f.title}`,
-    }));
+    const rules = attachFilePath(scanCodeWithRules(file.content, file.path), file.path).map(
+      (f) => ({
+        ...f,
+        title: `[${file.path}] ${f.title}`,
+      }),
+    );
     findings.push(...rules);
   }
 
@@ -71,7 +74,7 @@ export async function POST(request: Request) {
     detectorsUsed.push("rust-engine");
     for (const file of collected.slice(0, 15)) {
       try {
-        const rust = await scanCodeWithRust(file.content, file.path);
+        const rust = attachFilePath(await scanCodeWithRust(file.content, file.path), file.path);
         findings.push(
           ...rust.map((f) => ({ ...f, title: `[${file.path}] ${f.title}` })),
         );

@@ -32,6 +32,9 @@ function ShellChrome({ children }: { children: React.ReactNode }) {
               <Link href="/" className="hover:text-foreground">
                 Scanner
               </Link>
+              <Link href="/explain" className="hover:text-foreground">
+                Explain code
+              </Link>
               <Link href="/architecture" className="hover:text-foreground">
                 3D map
               </Link>

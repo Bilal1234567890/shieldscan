@@ -95,6 +95,12 @@ export function FindingsPanel({ result }: { result: ScanResponse | null }) {
                 <DetectorPill detector={finding.detector} />
               </div>
               <h3 className="font-medium text-foreground">{finding.title}</h3>
+              {finding.filePath ? (
+                <p className="mt-1 font-mono text-xs text-accent">
+                  File: {finding.filePath}
+                  {finding.line ? ` · line ${finding.line}` : ""}
+                </p>
+              ) : null}
               <p className="mt-1 text-muted">{finding.description}</p>
               {finding.snippet ? (
                 <pre className="mt-2 overflow-x-auto rounded bg-background p-2 font-mono text-xs">

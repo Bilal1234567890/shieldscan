@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shield Scan — Certificate of Achievement</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: #0a0f0d;
+        padding: 24px;
+      }
+      .cert {
+        width: 297mm;
+        height: 210mm;
+        max-width: 100%;
+        background: linear-gradient(145deg, #0f1a16 0%, #0a120f 45%, #0d1814 100%);
+        border: 3px solid #22c55e;
+        border-radius: 12px;
+        padding: 36px 48px;
+        color: #e8f5ef;
+        position: relative;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+      }
+      .cert::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        border-radius: 8px;
+        pointer-events: none;
+      }
+      .ribbon {
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: #86efac;
+        margin-bottom: 8px;
+      }
+      h1 {
+        text-align: center;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 42px;
+        font-weight: 400;
+        margin: 0 0 6px;
+        color: #fff;
+      }
+      .subtitle {
+        text-align: center;
+        font-size: 18px;
+        color: #4ade80;
+        margin-bottom: 28px;
+      }
+      .recipient {
+        text-align: center;
+        font-size: 15px;
+        line-height: 1.7;
+        color: #cbd5e1;
+        max-width: 720px;
+        margin: 0 auto 20px;
+      }
+      .name {
+        display: block;
+        font-size: 28px;
+        font-weight: 700;
+        color: #fff;
+        margin: 12px 0 4px;
+        font-family: Georgia, serif;
+      }
+      .alias {
+        color: #86efac;
+        font-size: 16px;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 24px auto;
+        max-width: 680px;
+        font-size: 13px;
+        line-height: 1.65;
+        color: #a7f3d0;
+      }
+      ul li::before {
+        content: "▸ ";
+        color: #22c55e;
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(34, 197, 94, 0.25);
+      }
+      .seal {
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #fde68a, #ca8a04 70%, #854d0e);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        box-shadow: 0 4px 16px rgba(202, 138, 4, 0.4);
+      }
+      .sign {
+        text-align: center;
+        flex: 1;
+      }
+      .sign .line {
+        width: 220px;
+        border-top: 1px solid #64748b;
+        margin: 0 auto 8px;
+      }
+      .date {
+        text-align: right;
+        font-size: 13px;
+        color: #94a3b8;
+      }
+      .disclaimer {
+        position: absolute;
+        bottom: 14px;
+        left: 48px;
+        right: 48px;
+        text-align: center;
+        font-size: 9px;
+        color: #64748b;
+        line-height: 1.4;
+      }
+      @media print {
+        body {
+          background: white;
+          padding: 0;
+        }
+        .cert {
+          box-shadow: none;
+        }
+        .noprint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <p class="noprint" style="text-align: center; color: #86efac; margin-bottom: 16px">
+        Open in Chrome → <strong>Ctrl+P</strong> → Save as PDF (landscape)
+      </p>
+      <article class="cert">
+        <p class="ribbon">Open source security engineering</p>
+        <h1>Certificate of Achievement</h1>
+        <p class="subtitle">BMS Alpha Tech Hub — Shield Scan</p>
+        <p class="recipient">
+          This certifies that
+          <span class="name">Bilal Muhammed Shuaibu</span>
+          <span class="alias">THE WEB DEVELOPER</span>
+          has successfully designed, built, tested, and deployed a production-ready security
+          analysis platform for developers and teams.
+        </p>
+        <ul>
+          <li>Scan code by paste, single files, folders, or ZIP archives</li>
+          <li>Check live websites for common exposure and misconfiguration signals</li>
+          <li>Review dependencies for known CVEs before release</li>
+          <li>GitHub-oriented workflows to catch issues before pushing to any host</li>
+          <li>Stack: Next.js APIs, optional Rust worker (Fly.io), Neon history, full documentation</li>
+          <li>Live app: https://shieldscan-ashen.vercel.app</li>
+        </ul>
+        <div class="footer">
+          <div class="seal" aria-hidden="true">🛡</div>
+          <div class="sign">
+            <div class="line"></div>
+            <strong>BMS Alpha Tech Hub</strong><br />
+            <span style="font-size: 12px; color: #94a3b8">Project lead &amp; developer</span>
+          </div>
+          <div class="date">
+            <strong>December 15, 2025</strong><br />
+            Deployment milestone
+          </div>
+        </div>
+        <p class="disclaimer">
+          Portfolio and project-completion recognition. This document is not issued or endorsed by
+          GitHub, Inc., Vercel, Fly.io, or Neon. Use of those services in the project reflects
+          standard developer integrations only.
+        </p>
+      </article>
+    </div>
+  </body>
+</html>

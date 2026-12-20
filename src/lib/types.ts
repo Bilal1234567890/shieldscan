@@ -34,6 +34,8 @@ export interface SecurityFinding {
   snippet?: string;
   remediation: string;
   category?: string;
+  /** Relative path or file label where this issue was found. */
+  filePath?: string;
 }
 
 export interface CodeScanRequest {

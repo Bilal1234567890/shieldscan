@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getScanForVisitor } from "@/lib/db/store";
+import { csvSurfaceValue } from "@/lib/findings";
 import { requireVisitor } from "@/lib/scan-context";
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
 
 export async function GET(
   request: Request,
@@ -25,12 +30,12 @@ export async function GET(
       .map((f) =>
         [
           f.id,
-          `"${f.title.replace(/"/g, '""')}"`,
+          csvCell(f.title),
           f.severity,
           f.detector,
-          f.surface,
+          csvCell(csvSurfaceValue(f)),
           f.category ?? "",
-          `"${f.remediation.replace(/"/g, '""')}"`,
+          csvCell(f.remediation),
         ].join(","),
       )
       .join("\n");
